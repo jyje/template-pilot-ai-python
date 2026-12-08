@@ -53,6 +53,8 @@ Investigate ChatGPT/Codex subscription OAuth for embeddings and the GPT-6 Luna D
 
 ### Documentation and quality
 
+- [ ] Verify the FakeLLM DAG on Python 3.12 through 3.15 in CI and retain weekly execution logs | `🔨 build(ci): verify the fake model graph across Python versions`
+
 - [x] Add native OpenAI Decisions API authentication guidance to all README locales | `📄 docs(readme): clarify Decisions API access`
 - [ ] Update the English goal, README, and provider guide with the verified boundary and setup | `📄 docs(en): explain embedding providers`
 - [ ] Translate changed sections into Korean, Japanese, and Simplified Chinese | `📄 docs(i18n): translate embedding provider guidance`
