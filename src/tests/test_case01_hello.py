@@ -1,8 +1,11 @@
+import logging
+
 import httpx2
 import openai
 import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage
+from langgraph.graph import END, START
 
 from case01_hello.graph import build_graph
 from pilot_kit.retry import DEFAULT_ATTEMPTS
@@ -10,8 +13,22 @@ from pilot_kit.retry import DEFAULT_ATTEMPTS
 
 async def test_the_graph_answers_with_the_injected_model():
     llm = GenericFakeChatModel(messages=iter([AIMessage("Hello!")]))
-    result = await build_graph(llm=llm).ainvoke({"messages": [HumanMessage("hi")]})
-    assert result["messages"][-1].content == "Hello!"
+    graph = build_graph(llm=llm)
+    edges = [(edge.source, edge.target) for edge in graph.get_graph().edges]
+    logger = logging.getLogger(__name__)
+    logger.info("DAG edges: %s", edges)
+    assert set(edges) == {(START, "respond"), ("respond", END)}
+
+    nodes = []
+    replies = []
+    async for update in graph.astream({"messages": [HumanMessage("hi")]}, stream_mode="updates"):
+        nodes.extend(update)
+        for node, payload in update.items():
+            replies.extend(message.content for message in payload["messages"])
+            logger.info("Executed node=%s; FakeLLM replies=%s", node, replies)
+
+    assert nodes == ["respond"]
+    assert replies == ["Hello!"]
 
 
 async def test_a_transient_model_error_is_retried(monkeypatch):
