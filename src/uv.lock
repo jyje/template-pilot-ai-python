@@ -724,7 +724,7 @@ wheels = [
 
 [[package]]
 name = "deepagents"
-version = "0.7.48"
+version = "0.7.49"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "langchain" },
@@ -736,9 +736,9 @@ dependencies = [
     { name = "packaging" },
     { name = "wcmatch" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e1/fa/eb386b99210dd0481c3d4033ca2cd0e52419f45c5bd566fdc9b44c78aa30/deepagents-0.7.48.tar.gz", hash = "sha256:4f0835567252a33b2492ade46421f1111875f70d7dbdde7793bb730440c8487e", size = 362373, upload-time = "2026-12-09T22:28:52.822Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ea/b7/609493bd81f371fea62180b55de8d4efaba4ca071c1c509791b11edb9881/deepagents-0.7.49.tar.gz", hash = "sha256:c72959880674859a5ca0b3a7f6c721021c5c641aecb457857a2768bd7834f2fe", size = 362296, upload-time = "2026-12-10T20:29:16.784Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/89/74/10d8fed6e93ee19558be6af820720cd4f6ae516b404bde242e021ca204a8/deepagents-0.7.48-py3-none-any.whl", hash = "sha256:d860732205c0f80eeb331f0e276248304874ae8a6f813f0aad4f75729f6e249f", size = 395704, upload-time = "2026-12-09T22:28:51.137Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/83/0baece4bef7d81afb899567ac6e84725c5665b0614112a145885b2aa990d/deepagents-0.7.49-py3-none-any.whl", hash = "sha256:f98fc31fcba7ddedbe26a297793a7226e29f313d1e00630555ecf81c3762b9fb", size = 395706, upload-time = "2026-12-10T20:29:15.423Z" },
 ]
 
 [[package]]
