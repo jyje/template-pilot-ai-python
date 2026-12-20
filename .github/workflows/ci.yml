@@ -28,18 +28,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: "latest-known"
+          require-checksums: true
+          working-directory: src
           python-version: ${{ matrix.python-version }}
       - run: uv sync --locked --python "${{ matrix.python-version }}"
-      - run: uv run --no-sync --python "${{ matrix.python-version }}" ruff check .
-      - run: uv run --no-sync --python "${{ matrix.python-version }}" ruff format --check .
-      - run: uv run --no-sync --python "${{ matrix.python-version }}" ty check .
+      - run: uv run --locked --python "${{ matrix.python-version }}" ruff check .
+      - run: uv run --locked --python "${{ matrix.python-version }}" ruff format --check .
+      - run: uv run --locked --python "${{ matrix.python-version }}" ty check .
       - name: Verify FakeLLM DAG and save logs
         shell: bash
         run: |
           mkdir -p artifacts
           {
-            uv run --no-sync --python "${{ matrix.python-version }}" python --version
-            uv run --no-sync --python "${{ matrix.python-version }}" pytest -v --log-cli-level=INFO tests/test_case01_hello.py
+            uv run --locked --python "${{ matrix.python-version }}" python --version
+            uv run --locked --python "${{ matrix.python-version }}" pytest -v --log-cli-level=INFO tests/test_case01_hello.py
           } 2>&1 | tee artifacts/fake-llm-dag.log
       - name: Upload DAG logs
         if: always()
@@ -48,4 +51,4 @@ jobs:
           name: fake-llm-dag-python-${{ matrix.python-version }}
           path: src/artifacts/fake-llm-dag.log
           retention-days: 30
-      - run: uv run --no-sync --python "${{ matrix.python-version }}" pytest
+      - run: uv run --locked --python "${{ matrix.python-version }}" pytest
