@@ -6,12 +6,21 @@ on:
   pull_request:
     branches: [main]
 
+  schedule:
+    - cron: '0 0 * * 1' # Monday 09:00 KST
+  workflow_dispatch:
+
 permissions:
   contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.13', '3.14', '3.15']
     defaults:
       run:
         working-directory: src
@@ -19,9 +28,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.13"
-      - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run ty check .
-      - run: uv run pytest
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --locked --python "${{ matrix.python-version }}"
+      - run: uv run --no-sync --python "${{ matrix.python-version }}" ruff check .
+      - run: uv run --no-sync --python "${{ matrix.python-version }}" ruff format --check .
+      - run: uv run --no-sync --python "${{ matrix.python-version }}" ty check .
+      - name: Verify FakeLLM DAG and save logs
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          {
+            uv run --no-sync --python "${{ matrix.python-version }}" python --version
+            uv run --no-sync --python "${{ matrix.python-version }}" pytest -v --log-cli-level=INFO tests/test_case01_hello.py
+          } 2>&1 | tee artifacts/fake-llm-dag.log
+      - name: Upload DAG logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fake-llm-dag-python-${{ matrix.python-version }}
+          path: src/artifacts/fake-llm-dag.log
+          retention-days: 30
+      - run: uv run --no-sync --python "${{ matrix.python-version }}" pytest
