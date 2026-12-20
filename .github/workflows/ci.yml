@@ -54,3 +54,26 @@ jobs:
           path: src/artifacts/fake-llm-dag.log
           retention-days: 30
       - run: uv run --locked --python "${{ matrix.python-version }}" pytest
+      - name: Coverage report
+        if: matrix.python-version == '3.13'
+        run: uv run --locked --python "${{ matrix.python-version }}" --with pytest-cov pytest --cov=pilot_kit --cov=case01_hello --cov=doctor --cov-branch --cov-report=term-missing
+
+  extras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest-known"
+          require-checksums: true
+          working-directory: src
+          python-version: "3.13"
+      - run: uv sync --locked --python "3.13" --extra deepagents --extra studio --extra notebook
+      - name: Smoke test optional extras imports
+        run: uv run --no-sync --python "3.13" python -c "import deepagents, langgraph_cli, ipykernel, nbconvert, nbformat; print('extras ok')"
