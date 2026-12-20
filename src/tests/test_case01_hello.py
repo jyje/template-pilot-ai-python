@@ -90,3 +90,23 @@ async def test_a_permanent_error_costs_exactly_one_model_call():
     with pytest.raises(openai.AuthenticationError):
         await run_graph(llm)
     assert llm.calls == 1
+
+
+async def test_cli_main_prints_provider_and_reply(monkeypatch, capsys):
+    from case01_hello import main as cli_main
+
+    class FakeGraph:
+        async def ainvoke(self, state):
+            assert state["messages"][0].content == "ping"
+            return {"messages": [AIMessage("pong")]}
+
+    monkeypatch.setattr(cli_main, "load_env", lambda: None)
+    monkeypatch.setattr(cli_main, "provider_name", lambda: "nim")
+    monkeypatch.setattr(cli_main, "model_name", lambda: "test-model")
+    monkeypatch.setattr(cli_main, "graph", FakeGraph())
+
+    await cli_main.main("ping")
+    out = capsys.readouterr().out
+    assert "LLM: nim / test-model" in out
+    assert "> ping" in out
+    assert "pong" in out
