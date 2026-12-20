@@ -81,6 +81,10 @@ def test_model_and_timeout_come_from_the_environment(monkeypatch):
 
 def test_thinking_off_is_sent_to_nim_only_when_set(monkeypatch):
     assert "model_kwargs" not in kwargs_of(llm.make_chat_model(provider="nim"))
+    monkeypatch.setenv("LLM_ENABLE_THINKING", "true")
+    assert kwargs_of(llm.make_chat_model(provider="nim"))["model_kwargs"] == {
+        "chat_template_kwargs": {"enable_thinking": True}
+    }
     monkeypatch.setenv("LLM_ENABLE_THINKING", "false")
     assert kwargs_of(llm.make_chat_model(provider="nim"))["model_kwargs"] == {
         "chat_template_kwargs": {"enable_thinking": False}
@@ -139,6 +143,12 @@ def test_a_missing_or_empty_token_file_is_not_a_sign_in(store):
 @pytest.mark.parametrize("text", ["{not json", '["a"]', '"a string"', "null", '{"access_token": '])
 def test_a_malformed_token_file_is_not_a_sign_in(store, text):
     store.write_text(text)
+    assert llm.chatgpt_store_status() == "malformed"
+    assert real_chatgpt_signed_in() is False
+
+
+def test_an_unreadable_token_file_is_reported_as_malformed(store):
+    store.write_bytes(b"\xff\xfe\x00\x80")
     assert llm.chatgpt_store_status() == "malformed"
     assert real_chatgpt_signed_in() is False
 
